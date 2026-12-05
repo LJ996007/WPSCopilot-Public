@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="session-token" content="__SESSION_TOKEN__"><meta name="server-instance" content="__SERVER_INSTANCE__"><meta name="test-mode" content="0"><link rel="stylesheet" href="panel.css"><title>WPSCopilot</title></head>
+<body>
+<header class="app-header"><nav class="modes" aria-label="工作模式"><button id="chat" class="selected" aria-pressed="true">对话</button><button id="agent" aria-pressed="false">Agent</button><button id="manual" aria-pressed="false">人工工具</button></nav><button id="history" title="查看本机历史会话">历史</button><button id="new" class="icon-button" title="新对话" aria-label="新对话">＋</button><button id="settings" class="icon-button" title="设置" aria-label="设置" aria-expanded="false">⚙</button></header>
+<section id="scopebar"><div id="context">正在连接 WPS…</div><select id="scope" aria-label="授权范围"><option value="selection">当前选区</option><option value="document">全文</option><option value="cursor">当前光标</option></select></section>
+
+<main id="messages" aria-label="对话消息" aria-live="polite"><div class="empty"><div class="ideas"><button data-prompt="解释一下选中内容，有哪些表达不清的地方？">解释选中内容</button><button data-prompt="概括当前授权范围的主要内容；如未读完请明确说明。">概括文档</button></div></div></main>
+<section id="manual-root" hidden aria-label="人工工具"></section><div id="activity"><div id="status" role="status">就绪</div><details id="tracebox" hidden><summary>执行过程</summary><div class="trace-panel"><div id="task-progress" role="status" hidden></div><div id="trace"></div></div></details></div>
+<footer><div id="preset-menu" role="menu" aria-label="预设指令" hidden></div><div id="slash-menu" role="listbox" aria-label="快捷预设" hidden></div><textarea id="input" rows="2" placeholder="输入问题，/ 选择预设" aria-label="消息输入"></textarea><div class="sendbar"><button id="presets" title="载入预设指令" aria-haspopup="menu" aria-expanded="false">预设</button><small id="hint">仅读取文档</small><button id="stop" hidden>停止</button><button id="send" class="primary">发送 ↑</button></div></footer>
+<section id="history-view" hidden aria-label="历史会话"></section>
+<section id="settings-view" hidden aria-label="设置"><header class="settings-header"><button id="settings-back" aria-label="返回主界面">‹ 返回</button><strong>设置</strong></header><nav class="settings-tabs" aria-label="设置分类"><button data-settings-tab="models" aria-pressed="true">模型</button><button data-settings-tab="task" aria-pressed="false">任务</button><button data-settings-tab="presets" aria-pressed="false">预设</button><button data-settings-tab="tools" aria-pressed="false">工具</button><button data-settings-tab="rules" aria-pressed="false">规则</button></nav><div class="settings-content">
+<section data-settings-pane="models"><button id="models" hidden>模型设置</button><button id="model" hidden></button><section id="model-root" aria-label="模型设置"></section>
+</section>
+<section data-settings-pane="task" hidden><label class="setting-style" for="style">执行风格<select id="style" title="谨慎：选区不完整或操作失败时暂停；标准：按整段处理，只停止失败目标；大胆：减少确认。扩大范围始终需要确认。"><option value="cautious">谨慎</option><option value="standard" selected>标准</option><option value="bold">大胆</option></select></label><label><input id="review-after" type="checkbox">执行后由模型验收</label><section id="filesbox"><h2>文件授权</h2><textarea id="files" rows="2" aria-label="本次任务允许访问的文件及模板输出目录" placeholder="完整文件路径或模板输出目录，每行一个"></textarea><small>仅访问逐项授权路径，目录授权仅用于新建模板输出。</small><label><input id="save-reopen" type="checkbox">允许本任务保存并重开当前文档（改作者）</label></section>
+<section id="public-search"><h2>联网检索</h2><label><input id="web-search" type="checkbox" checked>联网搜索（DeepSeek 优先，Bing 备用）</label><br><label><input id="procurement-web" type="checkbox" checked>中国政府采购网专项检索</label><br><label><input id="procurement-doc-terms" type="checkbox">允许使用授权文档中的关键词</label><br><small>仅发送短关键词；文档词需勾选授权。</small></section>
+<section id="solverbox"><h2>问题恢复</h2><label><input id="allow-web" type="checkbox" checked>遇到问题时查询官方技术资料</label><br><label><input id="try-copy" type="checkbox" checked>允许在临时副本上验证候选方案</label><br><small>技术资料检索不发送文档正文。副本验证通过后仍会核对原文档。</small></section>
+</section>
+<section data-settings-pane="presets" hidden><details open id="presetsbox" aria-label="预设指令"><summary>预设指令</summary></details>
+</section>
+<section data-settings-pane="rules" hidden><section id="rulesbox" aria-label="个人规则"><h2>个人规则</h2><small>每次 Agent 和对话都会自动带上，不用在对话框里反复强调。写明适用场景，例如“评分办法里……”。</small><label><input id="rules-enabled" type="checkbox" checked>启用个人规则</label><textarea id="rules-text" rows="10" maxlength="6000" aria-label="个人规则" placeholder="例如：&#10;- 制定、改写或补充评分办法时，不出现“较”“较为”“一般”“优”“良”“差”。&#10;- 答复简洁直观，重点加粗，不写大段描述。"></textarea><div class="rules-actions"><span id="rules-count">0/6000</span><button id="rules-save">保存规则</button></div></section><section id="lessonsbox" aria-label="执行经验"><h2>执行经验</h2><small>每次 Agent 执行完，宿主按执行过程总结绕路和耗时问题，记成经验，下次自动带上。只影响做法，不改变工具规则和写入校验。</small><ul id="lessons-list"></ul><div class="rules-actions"><span id="lessons-count"></span><button id="lessons-clear">清空经验</button></div></section></section>
+<section data-settings-pane="tools" hidden><div id="manual-settings-actions"></div><div id="manual-settings-editor"></div></section>
+</div><div id="settings-status" role="status"></div></section>
+<script id="panel-boot">(function(){
+ // panel.mjs cannot report its own failure to load: one missing import stops the whole module and its hot-update watcher.
+ if(document.querySelector('meta[name=test-mode]').content==='1')return;
+ var KEY='wpscopilot-boot-retries',WAITING='正在连接 WPS…',LIMIT=6,failed=false;
+ function box(){return document.getElementById('context');}
+ function tries(value){try{if(value===undefined)return Number(sessionStorage.getItem(KEY))||0;sessionStorage.setItem(KEY,String(value));}catch(e){}return 0;}
+ function waitForService(delay){setTimeout(function(){fetch('/health',{cache:'no-store'}).then(function(r){if(r.ok)location.reload();else waitForService(delay);}).catch(function(){waitForService(delay);});},delay);}
+ function retry(){
+  if(failed)return;failed=true;var n=tries()+1;tries(n);
+  if(n>LIMIT){box().textContent='插件脚本加载失败：请完全关闭 WPS 后重新打开。';return;}
+  box().textContent='插件脚本加载失败，正在重试…';waitForService(Math.min(30000,2000*n));
+ }
+ window.addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT')retry();},true);
+ setTimeout(function(){if(failed)return;if(box().textContent===WAITING)retry();else tries(0);},20000);
+})();</script>
+<script type="module" src="panel.mjs"></script></body></html>

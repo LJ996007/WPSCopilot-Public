@@ -1,0 +1,17 @@
+import {readFile,writeFile,readdir,mkdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {buildId as coreBuildId} from '../src/addin/engine/verification.mjs';
+const root=new URL('../',import.meta.url),catalog=JSON.parse(await readFile(new URL('src/data/source-manual-actions.json',root),'utf8'));
+const dialogs={common_phrase_insert_popup:'phrases',range_select_mode:'range',industry_standard_popup:'industry',special_symbol_popup:'symbols',generate_tender_draft:'tender',outline_level_popup:'outline',change_comment_author:'author',quick_comment_popup:'quick',batch_add_comments:'batch',excel_comments_in_selection:'excel_comments',extract_table_to_excel:'export',batch_format_tables_by_displayed_page:'pages'};
+const reads=new Set(['range_select_mode','count_specific_symbols','sum_selected_cells','sum_selected_column_cells','extract_max_score_each_cell']);
+const all=catalog.map(a=>({...a,Kind:dialogs[a.Id]||'direct',ReadOnly:reads.has(a.Id)}));
+await mkdir(new URL('src/addin/manual/',root),{recursive:true});await writeFile(new URL('src/addin/manual/catalog.mjs',root),'export const manualCatalog='+JSON.stringify(all,null,2)+';\n');
+const hash=createHash('sha256').update(coreBuildId);async function collect(dir){for(const e of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){if(e.name==='verification.mjs')continue;const url=new URL(e.name+(e.isDirectory()?'/':''),dir);if(e.isDirectory())await collect(url);else hash.update(url.pathname).update(await readFile(url));}}
+await collect(new URL('src/addin/manual/',root));await collect(new URL('src/addin/presets/',root));await collect(new URL('src/addin/consistency/',root));for(const file of ['src/addin/panel.html','src/addin/panel.mjs','src/addin/panel.css','src/addin/markdown.mjs','src/addin/vendor/markdown-it.mjs','scripts/build-manual.mjs'])hash.update(await readFile(new URL(file,root)));
+for(const file of ['src/addin/history.mjs','src/addin/slash.mjs'])hash.update(file).update(await readFile(new URL(file,root)));
+const manualBuildId=hash.digest('hex'),records=new Map(),agentRecords=new Map();try{for(const line of (await readFile(new URL('logs/native-tests.jsonl',root),'utf8')).trim().split('\n')){const r=JSON.parse(line);if(r.manualBuildId===manualBuildId&&r.event==='manual_result')records.set(r.id,r);if(r.manualBuildId===manualBuildId&&r.event==='agent_extension_result')agentRecords.set(r.id,r);}}catch(e){if(e.code!=='ENOENT')throw e;}
+const verifiedManual=all.filter(a=>records.get(a.Id)?.ok===true).map(a=>a.Id),recipeVerified=records.get('recipe_runner')?.ok===true;
+const verifiedAgentManual=all.filter(a=>agentRecords.get('manual:'+a.Id)?.ok===true).map(a=>a.Id),verifiedAgentExtras=['run_manual_recipe','edit_table_text'].filter(id=>agentRecords.get(id)?.ok===true);
+await writeFile(new URL('src/addin/manual/verification.mjs',root),'export const verifiedAgentManual='+JSON.stringify(verifiedAgentManual)+';\nexport const verifiedAgentExtras='+JSON.stringify(verifiedAgentExtras)+';\nexport const manualBuildId='+JSON.stringify(manualBuildId)+';\nexport const verifiedManual='+JSON.stringify(verifiedManual)+';\nexport const recipeVerified='+JSON.stringify(recipeVerified)+';\n');
+console.log('Manual tools: '+verifiedManual.length+'/'+all.length+' verified; personal recipes '+(recipeVerified?'verified':'pending')+'.');

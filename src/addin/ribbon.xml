@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="OnLiteLoad">
+  <ribbon><tabs><tab id="WPSCopilotTab" label="WPSCopilot"><group id="LiteChatGroup" label="WPSCopilot">
+    <button id="LiteOpen" label="打开对话" size="large" onAction="OpenLitePanel"/>
+  </group></tab></tabs></ribbon>
+</customUI>

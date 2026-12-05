@@ -1,0 +1,12 @@
+node_modules/
+logs/
+.local/
+artifacts/
+.zcode/
+.env
+.env.*
+src/addin/vendor/
+src/addin/engine/catalog.mjs
+src/addin/engine/verification.mjs
+src/addin/manual/catalog.mjs
+src/addin/manual/verification.mjs
